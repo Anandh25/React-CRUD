@@ -5,7 +5,7 @@ import Listitems from "./Listitems";
 
 const Content = ({ items, handleClick, handleDelete }) => {
   return (
-    <main>
+    <>
       {items.length ? (
         <Listitems
           items={items}
@@ -15,7 +15,7 @@ const Content = ({ items, handleClick, handleDelete }) => {
       ) : (
         <p style={{ color: "red" }}>Your list is empty!</p>
       )}
-    </main>
+    </>
   );
 };
 
