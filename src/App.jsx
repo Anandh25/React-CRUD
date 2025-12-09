@@ -7,7 +7,7 @@ import Additem from "./Components/Additem";
 import SearchItem from "./Components/SearchItem";
 
 function App() {
-  const API_URL = "http://localhost:3000/items";
+  const API_URL = "http://localhost:3000/itemss";
 
   const [items, setItems] = useState([]);
 
@@ -15,14 +15,10 @@ function App() {
     const listItems = items.map((item) =>
       item.id === id ? { ...item, checked: !item.checked } : item
     );
-    setItems(listItems);
-    localStorage.setItem("todo_list", JSON.stringify(listItems));
   };
 
   const handleDelete = (id) => {
     const listItems = items.filter((item) => item.id !== id);
-    setItems(listItems);
-    localStorage.setItem("todo_list", JSON.stringify(listItems));
   };
 
   const [newItem, setNewItem] = useState("");
@@ -35,23 +31,27 @@ function App() {
     const fetchItems = async () => {
       try {
         const response = await fetch(API_URL);
-        console.log(response);
+        if (!response.ok) throw ERROR("Data not recieved");
         const listItems = await response.json();
         console.log(listItems);
         setItems(listItems);
+        setFetchError(null);
       } catch (err) {
-        console.log(err.stack);
+        setFetchError(err.message);
+      } finally {
+        setIsLoading(false);
       }
     };
-    (async () => await fetchItems())();
+
+    setTimeout(() => {
+      (async () => await fetchItems())();
+    }, 2000);
   }, []);
 
   const addItem = (item) => {
     const id = items.length ? items[items.length - 1].id + 1 : 1;
     const addNewItem = { id, checked: false, item };
     const listItems = [...items, addNewItem];
-    setItems(listItems);
-    localStorage.setItem("todo_list", JSON.stringify(listItems));
   };
 
   const handleSubmit = (e) => {
@@ -71,14 +71,17 @@ function App() {
       />
       <SearchItem search={search} setSearch={setSearch} />
       <main>
+        {isLoading && <p>{`Loading items`}</p>}
         {fetchError && <p> {`Error: ${fetchError}`}</p>}
-        <Content
-          items={items.filter((item) =>
-            item.item.toLowerCase().includes(search.toLocaleLowerCase())
-          )}
-          handleClick={handleClick}
-          handleDelete={handleDelete}
-        />
+        {!isLoading && !fetchError && (
+          <Content
+            items={items.filter((item) =>
+              item.item.toLowerCase().includes(search.toLocaleLowerCase())
+            )}
+            handleClick={handleClick}
+            handleDelete={handleDelete}
+          />
+        )}
       </main>
 
       <Footer length={items.length} />
